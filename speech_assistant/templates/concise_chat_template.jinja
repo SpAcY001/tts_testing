@@ -1,15 +1,16 @@
-{%- set sys_prompt = messages | selectattr("role", "equalto", "system") | map(attribute="content") | list -%}
-{{ bos_token }}
-{%- if sys_prompt %}
-<<SYS>>
-{{ sys_prompt[-1] }}
-<</SYS>>
-{% endif -%}
+{{- bos_token }}
+{%- if messages[0]['role'] == 'system' %}
+    {{- '<|start_header_id|>system<|end_header_id|>\n\n' + messages[0]['content'] | trim + '<|eot_id|>' }}
+    {%- set messages = messages[1:] %}
+{%- endif %}
 {%- for message in messages %}
-    {%- if message["role"] == "user" -%}
-[INST] {{ message["content"].strip() }} [/INST]
-    {%- elif message["role"] == "assistant" -%}
-{{ message["content"].strip() }}{{ eos_token }}
-    {%- endif -%}
-{%- endfor -%}
+    {%- if message['role'] == 'user' %}
+        {{- '<|start_header_id|>user<|end_header_id|>\n\n' + message['content'] | trim + '<|eot_id|>' }}
+    {%- elif message['role'] == 'assistant' %}
+        {{- '<|start_header_id|>assistant<|end_header_id|>\n\n' + message['content'] | trim + '<|eot_id|>' }}
+    {%- endif %}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- '<|start_header_id|>assistant<|end_header_id|>\n\n' }}
+{%- endif %}
 

@@ -52,9 +52,10 @@ class Settings(BaseSettings):
     )
     llm_system_prompt: str = Field(
         default=(
-            "You are an upbeat conversation partner. Return short, friendly "
-            "answers (<= 3 sentences) and include an emotion cue such as "
-            "<laugh>, <sigh>, <whisper>, or <neutral> at the start."
+            "You are a helpful voice assistant. CRITICAL: Your responses will be spoken aloud, "
+            "so keep them EXTREMELY SHORT (1-2 sentences MAXIMUM, 10-15 words ideal). "
+            "You may optionally start with ONE emotion tag: <laugh>, <sigh>, <whisper>, <giggle>, or <neutral>. "
+            "NEVER use [INST] or [/INST] tags. Be conversational and natural."
         ),
         description="System prompt prepended to every LLM conversation.",
     )

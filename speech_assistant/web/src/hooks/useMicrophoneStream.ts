@@ -30,6 +30,7 @@ export function useMicrophoneStream(onChunk: ChunkHandler) {
   const streamRef = useRef<MediaStream | null>(null);
 
   const stop = useCallback(() => {
+    console.log("useMicrophoneStream: stop() called");
     setIsRecording(false);
     processorRef.current?.disconnect();
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -37,6 +38,7 @@ export function useMicrophoneStream(onChunk: ChunkHandler) {
     processorRef.current = null;
     audioContextRef.current = null;
     streamRef.current = null;
+    console.log("useMicrophoneStream: sending final chunk with is_last=true");
     onChunk("", true);
   }, [onChunk]);
 

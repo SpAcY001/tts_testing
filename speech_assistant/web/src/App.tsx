@@ -10,7 +10,8 @@ type Message = {
 };
 
 const WS_URL =
-  import.meta.env.VITE_ASSISTANT_WS ?? "ws://localhost:8100/ws/assistant";
+  import.meta.env.VITE_ASSISTANT_WS ??
+  `ws://${window.location.hostname}:8100/ws/assistant`;
 
 function base64ToAudioUrl(base64: string | undefined) {
   if (!base64) return undefined;
@@ -30,6 +31,7 @@ export default function App() {
   const [logLines, setLogLines] = useState<string[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [pendingTranscript, setPendingTranscript] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const appendLog = useCallback((line: string) => {
     setLogLines((prev) => {
@@ -38,10 +40,18 @@ export default function App() {
     });
   }, []);
 
+  const chunkCountRef = useRef(0);
+  
   const sendChunk = useCallback(
     (base64Chunk: string, isLast: boolean) => {
       if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+        console.log("WebSocket not ready, dropping chunk");
         return;
+      }
+      chunkCountRef.current += 1;
+      if (isLast) {
+        console.log(`Sending final chunk (total chunks: ${chunkCountRef.current})`);
+        chunkCountRef.current = 0;
       }
       wsRef.current.send(
         JSON.stringify({
@@ -78,6 +88,7 @@ export default function App() {
       }
       if (data.event === "reply") {
         appendLog("Assistant replied");
+        setIsProcessing(false);
         const audioUrl = base64ToAudioUrl(data.audio_base64);
         setPendingTranscript("");
         setMessages((prev) => [
@@ -99,6 +110,11 @@ export default function App() {
       }
       if (data.event === "transcript") {
         setPendingTranscript(data.text);
+        if (!data.text) {
+          // Empty transcript means no speech detected
+          setIsProcessing(false);
+          appendLog("No speech detected");
+        }
       }
     };
     return () => {
@@ -108,19 +124,23 @@ export default function App() {
 
   const handleRecordToggle = async () => {
     if (isRecording) {
+      appendLog("Stopping recording...");
       stop();
-      appendLog("Stopped recording");
+      setIsProcessing(true);
+      appendLog("Stopped - processing audio...");
     } else {
+      appendLog("Starting microphone...");
       await start();
-      appendLog("Recording...");
+      appendLog("Recording... (click Stop when done)");
     }
   };
 
   const statusText = useMemo(() => {
     if (!connected) return "Connecting...";
+    if (isProcessing) return "Processing...";
     if (isRecording) return "Listening";
     return "Idle";
-  }, [connected, isRecording]);
+  }, [connected, isRecording, isProcessing]);
 
   return (
     <div className="card">

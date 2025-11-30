@@ -84,9 +84,9 @@ def _parse_emotion(text: str) -> Tuple[str, str]:
 async def _call_llm(session: ConversationSession) -> str:
     payload = {
         "model": "speech-assistant-llama",
-        "temperature": 0.3,
+        "temperature": 0.7,
         "top_p": 0.9,
-        "max_tokens": 320,
+        "max_tokens": 50,  # Force very short responses (10-15 words)
         "messages": [{"role": "system", "content": settings.llm_system_prompt}]
         + session.messages,
     }
@@ -97,7 +97,13 @@ async def _call_llm(session: ConversationSession) -> str:
 
 
 async def _call_tts(text: str, emotion: str) -> dict:
-    payload = {"text": text, "emotion": emotion}
+    payload = {
+        "text": text,
+        "emotion": emotion,
+        "max_new_tokens": 512,  # ~2-3 seconds of audio for short responses
+        "temperature": 0.8,
+        "top_p": 0.95,
+    }
     resp = await _client().post(settings.tts_http_url, json=payload)
     resp.raise_for_status()
     return resp.json()
@@ -106,7 +112,7 @@ async def _call_tts(text: str, emotion: str) -> dict:
 @app.on_event("startup")
 async def _startup_event():
     global http_client
-    http_client = httpx.AsyncClient(timeout=60)
+    http_client = httpx.AsyncClient(timeout=300)
 
 
 @app.on_event("shutdown")
@@ -126,6 +132,7 @@ async def assistant_socket(websocket: WebSocket):
             message = await websocket.receive_text()
             payload = json.loads(message)
             event = payload.get("event", "")
+            logger.info(f"Received event: {event}, is_last: {payload.get('is_last')}, buffer_size: {len(buffer)}")
 
             if event == "start":
                 session = _ensure_session(payload.get("session_id"))
@@ -150,7 +157,9 @@ async def assistant_socket(websocket: WebSocket):
             if not payload.get("is_last", False):
                 continue
 
+            logger.info(f"Processing audio buffer of {len(buffer)} bytes")
             transcript = await _call_asr(bytes(buffer))
+            logger.info(f"ASR returned transcript: '{transcript}'")
             buffer.clear()
 
             if not transcript:
