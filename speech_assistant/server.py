@@ -72,13 +72,27 @@ async def _call_asr(audio_bytes: bytes) -> str:
 
 
 def _parse_emotion(text: str) -> Tuple[str, str]:
+    """Parse emotion tag from text. Returns (emotion, remaining_text)."""
+    # Valid Elise emotion tags (ONLY these are single tokens in the tokenizer)
+    VALID_EMOTIONS = {
+        "<laugh>", "<giggle>", "<sigh>", "<whisper>", 
+        "<excited>", "<curious>", "<angry>", "<laugh_harder>", 
+        "<scream>", "<sing>"
+    }
+    
     stripped = text.strip()
     if stripped.startswith("<") and ">" in stripped:
         tag = stripped.split(">", 1)[0] + ">"
-        if len(tag) <= 16:
-            remainder = stripped[len(tag) :].strip()
+        remainder = stripped[len(tag):].strip()
+        
+        if tag in VALID_EMOTIONS:
             return tag, remainder
-    return "<neutral>", stripped
+        else:
+            # Invalid emotion tag - log warning and skip it
+            logger.warning(f"Invalid emotion tag '{tag}' - using no emotion. Valid tags: {VALID_EMOTIONS}")
+            return "", remainder  # No emotion tag, just use the text
+    
+    return "", stripped  # No emotion tag found
 
 
 async def _call_llm(session: ConversationSession) -> str:
@@ -86,7 +100,7 @@ async def _call_llm(session: ConversationSession) -> str:
         "model": "speech-assistant-llama",
         "temperature": 0.7,
         "top_p": 0.9,
-        "max_tokens": 50,  # Force very short responses (10-15 words)
+        "max_tokens": 40,  # 10-15 words (matches Elise training avg of 15 words)
         "messages": [{"role": "system", "content": settings.llm_system_prompt}]
         + session.messages,
     }
@@ -100,9 +114,9 @@ async def _call_tts(text: str, emotion: str) -> dict:
     payload = {
         "text": text,
         "emotion": emotion,
-        "max_new_tokens": 512,  # ~2-3 seconds of audio for short responses
-        "temperature": 0.8,
-        "top_p": 0.95,
+        "max_new_tokens": 700,  # 100 frames = ~4 seconds (match training data avg)
+        "temperature": 0.7,  # Use original Orpheus default
+        "top_p": 0.9,  # Use original Orpheus default
     }
     resp = await _client().post(settings.tts_http_url, json=payload)
     resp.raise_for_status()
@@ -170,6 +184,8 @@ async def assistant_socket(websocket: WebSocket):
             reply = await _call_llm(session)
             session.add("assistant", reply)
             emotion, spoken_text = _parse_emotion(reply)
+            logger.info(f"LLM reply: '{reply}'")
+            logger.info(f"Parsed - emotion: '{emotion}', spoken_text: '{spoken_text}'")
             tts_payload = await _call_tts(spoken_text, emotion)
 
             await websocket.send_json(

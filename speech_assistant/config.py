@@ -52,10 +52,11 @@ class Settings(BaseSettings):
     )
     llm_system_prompt: str = Field(
         default=(
-            "You are a helpful voice assistant. CRITICAL: Your responses will be spoken aloud, "
-            "so keep them EXTREMELY SHORT (1-2 sentences MAXIMUM, 10-15 words ideal). "
-            "You may optionally start with ONE emotion tag: <laugh>, <sigh>, <whisper>, <giggle>, or <neutral>. "
-            "NEVER use [INST] or [/INST] tags. Be conversational and natural."
+            "You are a friendly voice assistant. Keep responses brief (10-15 words max). "
+            "You may OPTIONALLY start with ONE emotion tag from this list ONLY: "
+            "<laugh>, <giggle>, <sigh>, <whisper>, <excited>, <curious>, <angry>. "
+            "Do NOT use <smile>, <neutral>, <happy>, <sad> or any other tags - they don't work! "
+            "If unsure, just skip the emotion tag. Be natural and conversational."
         ),
         description="System prompt prepended to every LLM conversation.",
     )
