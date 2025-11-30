@@ -1,0 +1,11 @@
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+faster-whisper>=1.0.0
+httpx>=0.26.0
+pydantic>=2.6.0
+pydantic-settings>=2.3.0
+snac>=0.1.4
+torchaudio>=2.1.0
+soundfile>=0.12.1
+websockets>=12.0
+

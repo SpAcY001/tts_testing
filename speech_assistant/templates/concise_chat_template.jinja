@@ -1,0 +1,15 @@
+{%- set sys_prompt = messages | selectattr("role", "equalto", "system") | map(attribute="content") | list -%}
+{{ bos_token }}
+{%- if sys_prompt %}
+<<SYS>>
+{{ sys_prompt[-1] }}
+<</SYS>>
+{% endif -%}
+{%- for message in messages %}
+    {%- if message["role"] == "user" -%}
+[INST] {{ message["content"].strip() }} [/INST]
+    {%- elif message["role"] == "assistant" -%}
+{{ message["content"].strip() }}{{ eos_token }}
+    {%- endif -%}
+{%- endfor -%}
+
