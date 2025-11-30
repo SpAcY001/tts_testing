@@ -19,11 +19,13 @@ from uuid import uuid4
 import httpx
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+import logging
 
 from speech_assistant.config import get_settings
 
 
 settings = get_settings()
+logger = logging.getLogger("speech_assistant.server")
 app = FastAPI(title="Speech Assistant Orchestrator", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
@@ -176,6 +178,7 @@ async def assistant_socket(websocket: WebSocket):
     except WebSocketDisconnect:
         return
     except Exception as exc:  # pragma: no cover - defensive
+        logger.exception("Unhandled error in assistant_socket")
         await websocket.close(code=1011, reason=str(exc))
 
 

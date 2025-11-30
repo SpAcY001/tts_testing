@@ -1,5 +1,9 @@
 .DS_Store
 
+# Node dependencies
+node_modules/
+**/node_modules/
+
 # Checkpoints
 checkpoints_*/
 checkpoint-*/
