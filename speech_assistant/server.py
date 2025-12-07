@@ -118,15 +118,25 @@ async def _call_tts(text: str, emotion: str) -> dict:
         "temperature": 0.7,  # Use original Orpheus default
         "top_p": 0.9,  # Use original Orpheus default
     }
-    resp = await _client().post(settings.tts_http_url, json=payload)
-    resp.raise_for_status()
-    return resp.json()
+    try:
+        resp = await _client().post(settings.tts_http_url, json=payload, timeout=120.0)
+        resp.raise_for_status()
+        return resp.json()
+    except httpx.ConnectError as e:
+        raise Exception(f"Could not connect to TTS service at {settings.tts_http_url}: {e}")
+    except httpx.TimeoutException as e:
+        raise Exception(f"TTS service timeout: {e}")
+    except httpx.HTTPStatusError as e:
+        raise Exception(f"TTS service returned error {e.response.status_code}: {e}")
 
 
 @app.on_event("startup")
 async def _startup_event():
     global http_client
-    http_client = httpx.AsyncClient(timeout=300)
+    # Use longer timeouts and enable connection pooling
+    timeout = httpx.Timeout(60.0, connect=10.0)
+    limits = httpx.Limits(max_keepalive_connections=5, max_connections=10)
+    http_client = httpx.AsyncClient(timeout=timeout, limits=limits)
 
 
 @app.on_event("shutdown")
@@ -172,7 +182,17 @@ async def assistant_socket(websocket: WebSocket):
                 continue
 
             logger.info(f"Processing audio buffer of {len(buffer)} bytes")
-            transcript = await _call_asr(bytes(buffer))
+            try:
+                transcript = await _call_asr(bytes(buffer))
+            except Exception as e:
+                logger.error(f"ASR call failed: {e}")
+                await websocket.send_json({
+                    "event": "error",
+                    "detail": f"ASR service unavailable: {str(e)}"
+                })
+                buffer.clear()
+                continue
+            
             logger.info(f"ASR returned transcript: '{transcript}'")
             buffer.clear()
 
@@ -180,13 +200,33 @@ async def assistant_socket(websocket: WebSocket):
                 await websocket.send_json({"event": "transcript", "text": ""})
                 continue
 
-            session.add("user", transcript)
-            reply = await _call_llm(session)
+            try:
+                session.add("user", transcript)
+                reply = await _call_llm(session)
+            except Exception as e:
+                logger.error(f"LLM call failed: {e}")
+                await websocket.send_json({
+                    "event": "error",
+                    "detail": f"LLM service unavailable: {str(e)}"
+                })
+                continue
+
             session.add("assistant", reply)
             emotion, spoken_text = _parse_emotion(reply)
             logger.info(f"LLM reply: '{reply}'")
             logger.info(f"Parsed - emotion: '{emotion}', spoken_text: '{spoken_text}'")
-            tts_payload = await _call_tts(spoken_text, emotion)
+            
+            try:
+                tts_payload = await _call_tts(spoken_text, emotion)
+            except Exception as e:
+                logger.error(f"TTS call failed: {e}")
+                await websocket.send_json({
+                    "event": "error",
+                    "detail": f"TTS service unavailable: {str(e)}"
+                })
+                continue
+
+            audio_b64 = tts_payload.get("audio_wav_base64") or tts_payload.get("audio_base64")
 
             await websocket.send_json(
                 {
@@ -196,15 +236,26 @@ async def assistant_socket(websocket: WebSocket):
                     "llm_response": reply,
                     "emotion": emotion,
                     "spoken_text": spoken_text,
-                    "audio_base64": tts_payload.get("audio_wav_base64"),
+                    "audio_base64": audio_b64,
                 }
             )
 
     except WebSocketDisconnect:
+        logger.info("WebSocket disconnected by client")
         return
     except Exception as exc:  # pragma: no cover - defensive
         logger.exception("Unhandled error in assistant_socket")
-        await websocket.close(code=1011, reason=str(exc))
+        try:
+            await websocket.send_json({
+                "event": "error",
+                "detail": f"Internal server error: {str(exc)}"
+            })
+        except:
+            pass  # Socket may already be closed
+        try:
+            await websocket.close(code=1011, reason=str(exc))
+        except:
+            pass  # Socket may already be closed
 
 
 __all__ = ["app"]

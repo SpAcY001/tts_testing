@@ -1,0 +1,92 @@
+[
+  {
+    "prompt_id": "prompt1_en",
+    "engine": "spark",
+    "reference": "Hello there! How can I assist you today?",
+    "transcript": "Hello there. How can I assist you today?",
+    "wer": 0.125,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt1_en_spark.wav",
+    "duration_sec": 3.34
+  },
+  {
+    "prompt_id": "prompt1_en",
+    "engine": "orpheus",
+    "reference": "Hello there! How can I assist you today?",
+    "transcript": "Hello there. How can I assist you today?",
+    "wer": 0.125,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt1_en_orpheus.wav",
+    "duration_sec": 3.328
+  },
+  {
+    "prompt_id": "prompt2_story",
+    "engine": "spark",
+    "reference": "The quick brown fox jumped over the lazy dog before running into the forest.",
+    "transcript": "The quick brown fox jumped over the lazy dog before running into the forest.",
+    "wer": 0.0,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt2_story_spark.wav",
+    "duration_sec": 5.24
+  },
+  {
+    "prompt_id": "prompt2_story",
+    "engine": "orpheus",
+    "reference": "The quick brown fox jumped over the lazy dog before running into the forest.",
+    "transcript": "The quick brown fox jumped over the lazy dog before running into the forest.",
+    "wer": 0.0,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt2_story_orpheus.wav",
+    "duration_sec": 6.485375
+  },
+  {
+    "prompt_id": "prompt3_hi",
+    "engine": "spark",
+    "reference": "नमस्ते मित्रों, आज हम नई आवाज़ प्रौद्योगिकी का परीक्षण कर रहे हैं।",
+    "transcript": "I'm not going to be able to do it. I'm not going to be able to do it. I'm not going to be able to do it. I'm not going to be able to do it. I'm not going to be able to do it.",
+    "wer": 3.75,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt3_hi_spark.wav",
+    "duration_sec": 13.42
+  },
+  {
+    "prompt_id": "prompt3_hi",
+    "engine": "orpheus",
+    "reference": "नमस्ते मित्रों, आज हम नई आवाज़ प्रौद्योगिकी का परीक्षण कर रहे हैं।",
+    "transcript": "Huh",
+    "wer": 1.0,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt3_hi_orpheus.wav",
+    "duration_sec": 6.144
+  },
+  {
+    "prompt_id": "prompt4_excited",
+    "engine": "spark",
+    "reference": "<excited> I am thrilled to be part of this incredible demo!",
+    "transcript": "I am thrilled to be part of this incredible demo.",
+    "wer": 0.18181818181818182,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt4_excited_spark.wav",
+    "duration_sec": 4.76
+  },
+  {
+    "prompt_id": "prompt4_excited",
+    "engine": "orpheus",
+    "reference": "<excited> I am thrilled to be part of this incredible demo!",
+    "transcript": "Lisa.",
+    "wer": 1.0,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt4_excited_orpheus.wav",
+    "duration_sec": 10.9226875
+  },
+  {
+    "prompt_id": "prompt5_whisper",
+    "engine": "spark",
+    "reference": "<whisper> Keep your voice low, the mission starts at midnight.",
+    "transcript": "Keep your voice low. The mission starts at midnight.",
+    "wer": 0.3,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt5_whisper_spark.wav",
+    "duration_sec": 4.66
+  },
+  {
+    "prompt_id": "prompt5_whisper",
+    "engine": "orpheus",
+    "reference": "<whisper> Keep your voice low, the mission starts at midnight.",
+    "transcript": "Peace.",
+    "wer": 1.0,
+    "audio_path": "speech_assistant/tests/offline_eval/prompt5_whisper_orpheus.wav",
+    "duration_sec": 10.9226875
+  }
+]

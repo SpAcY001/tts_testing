@@ -30,7 +30,7 @@ def build_vllm_command(
     settings = get_settings()
     template = _template_path()
     return [
-        "python",
+        "python3",
         "-m",
         "vllm.entrypoints.openai.api_server",
         "--model",

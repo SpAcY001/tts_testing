@@ -86,6 +86,20 @@ export default function App() {
         appendLog(`Session ready: ${data.session_id}`);
         return;
       }
+      if (data.event === "error") {
+        appendLog(`Error: ${data.detail || "Unknown error"}`);
+        setIsProcessing(false);
+        setPendingTranscript("");
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `error-${Date.now()}`,
+            role: "assistant",
+            text: `Error: ${data.detail || "Unknown error"}`,
+          },
+        ]);
+        return;
+      }
       if (data.event === "reply") {
         appendLog("Assistant replied");
         setIsProcessing(false);

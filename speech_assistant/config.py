@@ -80,7 +80,43 @@ class Settings(BaseSettings):
     )
     tts_http_url: str = Field(
         default="http://localhost:8010/synthesize",
-        description="HTTP endpoint for Orpheus inference service.",
+        description="HTTP endpoint for the active TTS inference service.",
+    )
+    sparktts_checkpoint_path: str = Field(
+        default="/runs/tts_testing/pavan207_spark",
+        description="Path to the SparkTTS checkpoint (pavan207/spark snapshot).",
+    )
+    sparktts_device: str = Field(
+        default="cuda",
+        description="Torch device to run SparkTTS on (cuda / cpu).",
+    )
+    sparktts_gpu_mem_util: float = Field(
+        default=0.4,
+        ge=0.1,
+        le=0.99,
+        description="Fraction of GPU memory the SparkTTS vLLM engine may reserve.",
+    )
+    sparktts_max_model_len: int = Field(
+        default=2048,
+        ge=512,
+        le=4096,
+        description="Context length to allocate for the SparkTTS vLLM engine (lower to save memory).",
+    )
+    orpheus_streaming_device: str = Field(
+        default="cuda",
+        description="Torch device to run the Orpheus vLLM engine + SNAC decoder on.",
+    )
+    orpheus_streaming_gpu_mem_util: float = Field(
+        default=0.4,
+        ge=0.1,
+        le=0.99,
+        description="Fraction of GPU memory reserved for the Orpheus vLLM engine.",
+    )
+    orpheus_streaming_max_model_len: int = Field(
+        default=2048,
+        ge=512,
+        le=8192,
+        description="Maximum context length for the Orpheus vLLM engine.",
     )
 
     # Networking

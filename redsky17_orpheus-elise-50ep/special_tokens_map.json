@@ -1,0 +1,28 @@
+{
+  "additional_special_tokens": [
+    "<angry>",
+    "<curious>",
+    "<excited>",
+    "<giggle>",
+    "<laugh>",
+    "<laugh_harder>",
+    "<scream>",
+    "<sigh>",
+    "<sing>",
+    "<whisper>"
+  ],
+  "bos_token": {
+    "content": "<|begin_of_text|>",
+    "lstrip": false,
+    "normalized": false,
+    "rstrip": false,
+    "single_word": false
+  },
+  "eos_token": {
+    "content": "<|eot_id|>",
+    "lstrip": false,
+    "normalized": false,
+    "rstrip": false,
+    "single_word": false
+  }
+}
